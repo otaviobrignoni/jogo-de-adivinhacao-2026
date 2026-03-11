@@ -5,68 +5,64 @@
         bool run = true;
         while (run)
         {
-            int attemptAmount;
-            int maxNumber;
-            switch (SelectDifficulty(["Fácil", "Médio", "Difícil"]))
-            {
-                case 0:
-                    attemptAmount = 10;
-                    maxNumber = 20;
-                    break;
-                case 1:
-                    attemptAmount = 5;
-                    maxNumber = 50;
-                    break;
-                case 2:
-                    attemptAmount = 3;
-                    maxNumber = 100;
-                    break;
-                default:
-                    attemptAmount = 1;
-                    maxNumber = 1000;
-                    break;
-            }
-            int score = 1000;
-            int random = Random.Shared.Next(1, maxNumber + 1);
-            HashSet<int> guessedNumbers = [];
-            for (int attempt = 1; attempt <= attemptAmount; attempt++)
-            {
-                int number = GetNumber(attempt, attemptAmount, maxNumber, guessedNumbers);
-                guessedNumbers.Add(number);
-
-                int diff = Math.Abs(number - random);
-
-                if (diff > 0 && diff <= 4) score -= 20;
-                else if (diff > 4 && diff <= 9) score -= 50;
-                else if (diff >= 10) score -= 100;
-
-                if (number == random)
-                {
-                    Console.WriteLine("Parabéns, você acertou!");
-                    Console.WriteLine($"Pontuação final: {score}");
-                    run = ContinuePrompt();
-                    break;
-                }
-
-                if (attempt == attemptAmount)
-                {
-                    Console.WriteLine($"O número era {random}.");
-                    run = ContinuePrompt();
-                    break;
-                }
-
-                if (number > random)
-                {
-                    Console.WriteLine("O número digitado é maior que o número sorteado.");
-                }
-                else
-                {
-                    Console.WriteLine("O número digitado é menor que o número sorteado.");
-                }
-
-                NextAttempt();
-            }
+            var (attemptAmount, maxNumber) = ConfigureGame(SelectDifficulty(["Fácil", "Médio", "Difícil"]));
+            RunGame(attemptAmount, maxNumber, out run);
         }
+    }
+    static (int attemptAmount, int maxNumber) ConfigureGame(int option)
+    {
+        return option switch
+        {
+            0 => (10, 20),
+            1 => (5, 50),
+            2 => (3, 100),
+            _ => (1, 1000)
+        };
+    }
+    static void RunGame(int attemptAmount, int maxNumber, out bool run)
+    {
+        run = true;
+        int score = 1000;
+        int random = Random.Shared.Next(1, maxNumber + 1);
+        HashSet<int> guessedNumbers = [];
+        for (int attempt = 1; attempt <= attemptAmount; attempt++)
+        {
+            int number = GetNumber(attempt, attemptAmount, maxNumber, guessedNumbers);
+            guessedNumbers.Add(number);
+
+            score -= CalculateScorePenalty(Math.Abs(number - random));
+
+            if (number == random)
+            {
+                Console.WriteLine("Parabéns, você acertou!");
+                Console.WriteLine($"Pontuação final: {score}");
+                run = ContinuePrompt();
+                break;
+            }
+            if (attempt == attemptAmount)
+            {
+                Console.WriteLine($"O número era {random}.");
+                Console.WriteLine($"Pontuação final: {score}");
+                run = ContinuePrompt();
+                break;
+            }
+            if (number > random)
+            {
+                Console.WriteLine("O número digitado é maior que o número sorteado.");
+            }
+            else
+            {
+                Console.WriteLine("O número digitado é menor que o número sorteado.");
+            }
+            NextAttempt();
+        }
+    }
+    static int CalculateScorePenalty(int diff)
+    {
+        if (diff > 0 && diff <= 4) return 20;
+        if (diff > 4 && diff <= 9) return 50;
+        if (diff >= 10) return 100;
+        return 0;
     }
     static string Center(string text, int width)
     {
@@ -117,7 +113,7 @@
         {
             WriteTitle($"Tentativa {attempt} de {attemptAmount}");
             if (guessedNumbers.Contains(num))
-                Console.Write($"Você já tentou esse número. Digite outro número de (1 a {maxNumber}): ");
+                Console.Write($"Você já tentou esse número. Digite outro número de 1 a {maxNumber}: ");
             else
                 Console.Write($"Valor inválido. Tente novamente. Digite um número de 1 a {maxNumber}: ");
         }
@@ -149,3 +145,4 @@
         }
     }
 }
+
