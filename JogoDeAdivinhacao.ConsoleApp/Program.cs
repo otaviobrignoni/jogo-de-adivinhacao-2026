@@ -26,6 +26,7 @@
                     maxNumber = 1000;
                     break;
             }
+            int score = 1000;
             int random = Random.Shared.Next(1, maxNumber + 1);
             HashSet<int> guessedNumbers = [];
             for (int attempt = 1; attempt <= attemptAmount; attempt++)
@@ -33,9 +34,16 @@
                 int number = GetNumber(attempt, attemptAmount, maxNumber, guessedNumbers);
                 guessedNumbers.Add(number);
 
+                int diff = Math.Abs(number - random);
+
+                if (diff > 0 && diff <= 4) score -= 20;
+                else if (diff > 4 && diff <= 9) score -= 50;
+                else if (diff >= 10) score -= 100;
+
                 if (number == random)
                 {
                     Console.WriteLine("Parabéns, você acertou!");
+                    Console.WriteLine($"Pontuação final: {score}");
                     run = ContinuePrompt();
                     break;
                 }
